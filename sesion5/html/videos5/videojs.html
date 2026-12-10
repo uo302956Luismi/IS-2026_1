@@ -2,13 +2,12 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Ejemplo de Video.js</title>
-  <!-- 1. Estilos CSS de Video.js desde CDN -->
-  <link href="https://zencdn.net" rel="stylesheet" />
+  <title>Big Buck Bunny con Video.js</title>
+  <link href="https://vjs.zencdn.net/7.1.0/video-js.css" rel="stylesheet">
 </head>
 <body>
+  <h1>Big Buck Bunny con Video.js</h1>
 
-  <!-- 2. Etiqueta HTML5 <video> con la clase 'video-js' -->
   <video
     id="mi-reproductor"
     class="video-js vjs-default-skin vjs-big-play-centered"
@@ -17,16 +16,18 @@
     width="640"
     height="360"
     poster="./big-buck-bunny-poster.png"
-    data-setup='{}'
+    data-setup="{}"
   >
-    <source src="./big_buck_bunny.mp4" type="video/mp4" />
+    <source src="./big_buck_bunny.mp4" type="video/mp4">
     <p class="vjs-no-js">
-      Para ver este vídeo, activa JavaScript en tu navegador.
+      Para ver este vídeo debes activar JavaScript y utilizar un navegador
+      compatible con HTML5.
     </p>
   </video>
 
-  <!-- 3. Script principal de Video.js -->
-  <script src="https://zencdn.net"></script>
-
+  <script src="https://vjs.zencdn.net/7.1.0/video.js"></script>
+  <script>
+    var player = videojs('mi-reproductor');
+  </script>
 </body>
 </html>

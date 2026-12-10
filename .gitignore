@@ -1,2 +1,31 @@
 sesion2-2/basedatos
 sesion5/html/videos5/VideosHTML5.zip
+# Sesion 5 - contenido multimedia (no versionar videos)
+sesion5/html/videos5/VideosHTML5.zip
+sesion5/html/videos5/*.mp4
+sesion5/html/videos5/*.ogv
+sesion5/html/videos5/*.webm
+sesion5/html/videos5/*.png
+
+# Sesion 5 - Wowza y videos ABR
+sesion5/wowza/VideosABR.zip
+sesion5/wowza/content/*.mp4
+
+# Sesion 5 - video utilizado para streaming en directo
+sesion5/directo/tv.mp4
+
+# Wowza - archivos privados o generados
+sesion5/wowza/conf/Admin.guid
+sesion5/wowza/conf/admin.password
+sesion5/wowza/conf/jmxremote.password
+sesion5/wowza/conf/publish.password
+sesion5/wowza/conf/Server.guid
+sesion5/wowza/conf/Server.license
+
+# Wowza - identificadores y datos locales generados
+sesion5/wowza/conf/Admin.guid
+sesion5/wowza/conf/Server.guid
+sesion5/wowza/conf/LicenseDomainCache.properties
+
+# Credenciales locales de Wowza
+sesion5/wowza/.wowza.env

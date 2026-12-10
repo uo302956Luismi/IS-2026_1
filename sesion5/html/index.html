@@ -1,15 +1,22 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-<title>Pagina prac 5</title>
+  <meta charset="UTF-8">
+  <title>Práctica 5 - Vídeo HTML5</title>
 </head>
 <body>
-<h1>Practica 5</h1>
-<video width="320" height="240" controls>
-  <source src="videos5/big_buck_bunny.ogv"  type="video/ogg; codecs=theora,vorbis">
-  <source src="videos5/big_buck_bunny.mp4"  type="video/mp4; codecs=avc1.42E01E,mp4a.40.2">
-  <source src="videos5/big_buck_bunny.webm" type="video/webm; codecs=vp8,vorbis">
-</video>
-<p><a href="./videos5/videojs.html">Videos js</a></p>
+  <h1>Práctica 5: Vídeo HTML5</h1>
+
+  <video width="640" height="360" controls>
+    <source src="videos5/big_buck_bunny.mp4"
+            type="video/mp4; codecs=avc1.42E01E,mp4a.40.2">
+    <source src="videos5/big_buck_bunny.webm"
+            type="video/webm; codecs=vp8,vorbis">
+    <source src="videos5/big_buck_bunny.ogv"
+            type="video/ogg; codecs=theora,vorbis">
+    Tu navegador no puede reproducir este vídeo.
+  </video>
+
+  <p><a href="videos5/videojs.html">Probar reproductor Video.js</a></p>
 </body>
 </html>
