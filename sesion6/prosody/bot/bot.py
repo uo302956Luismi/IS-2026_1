@@ -4,8 +4,12 @@ import ast
 import operator
 import logging
 import getpass
+import re
 
 from slixmpp import ClientXMPP
+
+
+TEST_JID = "test@ingserv956"
 
 
 # Operaciones matemáticas permitidas
@@ -36,8 +40,8 @@ def calcular(expresion):
             return nodo.value
 
         if isinstance(nodo, ast.BinOp):
-            operador = OPERADORES.get(type(nodo.op))
-            if operador is None:
+            operador_seguro = OPERADORES.get(type(nodo.op))
+            if operador_seguro is None:
                 raise ValueError("Operación no permitida")
 
             izquierda = evaluar(nodo.left)
@@ -46,13 +50,13 @@ def calcular(expresion):
             if isinstance(nodo.op, ast.Pow) and abs(derecha) > 100:
                 raise ValueError("Exponente demasiado grande")
 
-            return operador(izquierda, derecha)
+            return operador_seguro(izquierda, derecha)
 
         if isinstance(nodo, ast.UnaryOp):
-            operador = OPERADORES.get(type(nodo.op))
-            if operador is None:
+            operador_seguro = OPERADORES.get(type(nodo.op))
+            if operador_seguro is None:
                 raise ValueError("Operación no permitida")
-            return operador(evaluar(nodo.operand))
+            return operador_seguro(evaluar(nodo.operand))
 
         raise ValueError("Expresión no permitida")
 
@@ -64,10 +68,33 @@ def calcular(expresion):
     return resultado
 
 
+def comparar_numeros(expresion):
+    patron = r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*%\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*"
+    coincidencia = re.fullmatch(patron, expresion)
+
+    if not coincidencia:
+        return None
+
+    numero1 = coincidencia.group(1)
+    numero2 = coincidencia.group(2)
+
+    n1 = float(numero1)
+    n2 = float(numero2)
+
+    if n1 > n2:
+        return f"el mayor es {numero1}"
+    elif n2 > n1:
+        return f"el mayor es {numero2}"
+    else:
+        return "los números son iguales"
+
+
 class MiBot(ClientXMPP):
 
     def __init__(self, jid, clave):
         super().__init__(jid, clave)
+
+        self.estados_test = {}
 
         self.add_event_handler(
             "session_start",
@@ -77,6 +104,21 @@ class MiBot(ClientXMPP):
         self.add_event_handler(
             "message",
             self.callback_para_message
+        )
+
+        self.add_event_handler(
+            "changed_status",
+            self.callback_cambio_estado
+        )
+
+        self.add_event_handler(
+            "got_online",
+            self.callback_usuario_disponible
+        )
+
+        self.add_event_handler(
+            "got_offline",
+            self.callback_usuario_no_disponible
         )
 
         self.add_event_handler(
@@ -102,7 +144,22 @@ class MiBot(ClientXMPP):
     async def callback_para_session_start(self, evento):
         self.send_presence()
         await self.get_roster()
+
+        # Solicita permiso para recibir la presencia del usuario test.
+        self.send_presence_subscription(pto=TEST_JID)
+
         print("Bot conectado correctamente.")
+        print(f"Esperando mensajes y cambios de estado de {TEST_JID}.")
+
+    def enviar_mensaje(self, destinatario, texto):
+        mensaje = self.Message()
+        mensaje["to"] = destinatario
+        mensaje["type"] = "chat"
+        mensaje["body"] = texto
+        mensaje["chat_state"] = "active"
+        mensaje.send()
+
+        print(f"Respuesta enviada a {destinatario}: {texto}")
 
     async def callback_para_message(self, evento):
         if evento["type"] != "chat":
@@ -115,20 +172,70 @@ class MiBot(ClientXMPP):
         print(f"Contenido: {cuerpo}")
 
         if cuerpo.startswith("="):
+            expresion = cuerpo[1:]
+
             try:
-                resultado = calcular(cuerpo[1:])
-                respuesta = str(resultado)
+                # Primero comprueba si se trata de una comparación.
+                respuesta = comparar_numeros(expresion)
+
+                # Si no es una comparación, realiza el cálculo normal.
+                if respuesta is None:
+                    resultado = calcular(expresion)
+                    respuesta = str(resultado)
+
             except Exception as error:
                 respuesta = f"Error en el cálculo: {error}"
         else:
             respuesta = f"¿{cuerpo}?"
 
-        msg = self.Message()
-        msg["to"] = remitente
-        msg["type"] = "chat"
-        msg["body"] = respuesta
-        msg["chat_state"] = "active"
-        msg.send()
+        self.enviar_mensaje(remitente, respuesta)
+
+    def callback_cambio_estado(self, presencia):
+        remitente = str(presencia["from"].bare)
+
+        if remitente != TEST_JID:
+            return
+
+        tipo = presencia["type"]
+        show = presencia["show"]
+
+        # No disponible no es el estado que utilizaremos en este ejercicio.
+        if tipo == "unavailable":
+            return
+
+        if show == "dnd":
+            nuevo_estado = "ocupado"
+        else:
+            nuevo_estado = "disponible"
+
+        anterior = self.estados_test.get(remitente)
+
+        if anterior == nuevo_estado:
+            return
+
+        self.estados_test[remitente] = nuevo_estado
+
+        if anterior is None:
+            print(f"Estado inicial de {remitente}: {nuevo_estado}")
+            return
+
+        if nuevo_estado == "ocupado":
+            self.enviar_mensaje(
+                remitente,
+                "Veo que estás ocupado"
+            )
+
+        elif nuevo_estado == "disponible":
+            self.enviar_mensaje(
+                remitente,
+                "Bienvenido de nuevo"
+            )
+
+    def callback_usuario_disponible(self, presencia):
+        self.callback_cambio_estado(presencia)
+
+    def callback_usuario_no_disponible(self, presencia):
+        self.callback_cambio_estado(presencia)
 
     def callback_escribiendo(self, evento):
         print(f"{evento['from'].bare} está escribiendo...")
@@ -146,7 +253,7 @@ class MiBot(ClientXMPP):
 if __name__ == "__main__":
 
     logging.basicConfig(
-        level=logging.DEBUG,
+        level=logging.INFO,
         format="%(levelname)-8s %(message)s"
     )
 

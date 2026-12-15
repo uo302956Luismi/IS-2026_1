@@ -1,0 +1,10 @@
+return {
+	[false] = {
+		["version"] = 4;
+		["pending"] = {};
+	};
+	["test@ingserv956"] = {
+		["groups"] = {};
+		["subscription"] = "both";
+	};
+};

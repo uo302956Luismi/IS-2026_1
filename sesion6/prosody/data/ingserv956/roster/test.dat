@@ -1,0 +1,12 @@
+return {
+	[false] = {
+		["version"] = 5;
+		["pending"] = {};
+	};
+	["bot@ingserv956"] = {
+		["groups"] = {
+			["Buddies"] = true;
+		};
+		["subscription"] = "both";
+	};
+};
